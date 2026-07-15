@@ -22,6 +22,7 @@
 
 html {
   background: var(--paper);
+  overscroll-behavior-y: none;
 }
 
 body {
@@ -30,6 +31,8 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-geist-sans), sans-serif;
+  overscroll-behavior-y: none;
+  overflow-x: hidden;
 }
 
 a {
@@ -41,179 +44,328 @@ audio {
   font: inherit;
 }
 
-.site-nav {
-  display: flex;
-  align-items: baseline;
-  gap: 1.25rem;
-  min-height: 48px;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--rule);
-  white-space: nowrap;
-  overflow-x: auto;
-}
-
-.site-nav a {
-  color: var(--muted);
-  font-size: 0.78rem;
-  text-decoration: none;
-}
-
-.site-nav a:first-child {
-  margin-right: auto;
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.site-nav a:hover,
-.site-nav a:focus-visible {
-  color: var(--ink);
-}
-
-.index-page,
-.source-page {
-  width: min(100%, 1440px);
+.instrument-page {
+  width: min(100%, 1200px);
   margin: 0 auto;
-  padding: 1rem;
+  padding: clamp(1rem, 3vw, 2.5rem);
 }
 
-.index-page h1 {
-  margin: 4rem 0 2rem;
-  font-size: clamp(2rem, 5vw, 4.75rem);
+.instrument-header p {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.instrument-header h1 {
+  margin: 0.3rem 0;
+  font-size: clamp(2rem, 5vw, 4rem);
   font-weight: 500;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.05em;
 }
 
-.source-index {
-  border-top: 1px solid var(--rule);
+.instrument-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin: 2rem 0;
 }
 
-.source-index a {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 1rem;
-  padding: 0.9rem 0;
-  border-bottom: 1px solid var(--rule);
-  text-decoration: none;
+.instrument-header > div {
+  max-width: 760px;
 }
 
-.source-index a:hover span:first-child,
-.source-index a:focus-visible span:first-child {
-  padding-left: 0.35rem;
-}
-
-.source-index span {
-  transition: padding 120ms ease;
-}
-
-.source-index span:last-child {
+.instrument-kicker {
   color: var(--muted);
   font-family: var(--font-geist-mono), monospace;
-  font-size: 0.78rem;
-}
-
-.source-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 0.75rem;
-}
-
-.source-header h1 {
-  margin: 0;
-  font-size: clamp(1.3rem, 3vw, 2.2rem);
-  font-weight: 500;
-  letter-spacing: -0.035em;
-}
-
-.source-header a {
-  color: var(--muted);
   font-size: 0.75rem;
 }
 
-.trace-frame {
-  position: relative;
-  width: 100%;
-  height: calc(100vh - 170px);
-  min-height: 360px;
-  overflow: hidden;
-  background: var(--screen);
+.instrument-header button {
+  min-width: 7rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  cursor: pointer;
 }
 
-.trace-frame canvas {
+.instrument-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.instrument-output {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 5.5rem;
+  color: var(--muted);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.65rem;
+}
+
+.instrument-output meter {
+  width: 5.5rem;
+  height: 0.35rem;
+  accent-color: var(--ink);
+}
+
+.instrument-actions button:first-of-type {
+  background: transparent;
+  color: var(--ink);
+}
+
+.instrument-actions button:first-of-type[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.instrument-actions button:not(:disabled):hover,
+.instrument-actions button:not(:disabled):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.instrument-header button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.instrument-error {
+  margin: -1rem 0 1rem;
+  color: #9f2222;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.75rem;
+}
+
+.instrument-trace {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: min(46vh, 480px);
+  min-height: 260px;
+  overflow: hidden;
+  background: var(--screen);
+  color: #8b8980;
+}
+
+.instrument-trace canvas {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
 }
 
-.empty-trace {
-  display: grid;
-  place-items: center;
+.instrument-trace .instrument-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
-  padding: 2rem;
-  color: #8b8980;
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.75rem;
-  text-align: center;
+  pointer-events: none;
 }
 
-.trace-footer {
+.instrument-overlay rect {
+  fill: rgba(241, 240, 234, 0.16);
+}
+
+.instrument-readout {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  margin: 0;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.7rem;
+}
+
+.instrument-controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: 1px;
+  background: var(--rule);
+}
+
+.instrument-controls label {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.8rem;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.instrument-controls label > span,
+.audition-mode > div {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
-  min-height: 42px;
-  overflow-x: auto;
-  color: var(--muted);
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.72rem;
-  white-space: nowrap;
+  gap: 0.35rem;
 }
 
-.trace-footer .status {
+.instrument-controls input:disabled {
+  opacity: 0.32;
+}
+
+.audition-mode {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.audition-mode > div {
+  margin-right: auto;
   color: var(--ink);
 }
 
-.trace-footer button {
-  margin-left: auto;
-  padding: 0.28rem 0.48rem;
+.audition-mode > button {
+  padding: 0.35rem 0.55rem;
   border: 1px solid var(--rule);
   background: transparent;
-  color: var(--ink);
+  color: var(--muted);
   cursor: pointer;
 }
 
-.trace-footer button:disabled {
-  color: var(--muted);
-  cursor: default;
+.audition-mode > button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
 }
 
-.audio-stage {
+.audition-mode > button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.info-tip {
+  position: relative;
+  display: inline-flex;
+}
+
+.info-tip > button {
   display: grid;
   place-items: center;
-  height: calc(100vh - 170px);
-  min-height: 360px;
-  background: var(--screen);
+  width: 1rem;
+  height: 1rem;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-family: Georgia, serif;
+  font-size: 0.7rem;
+  cursor: help;
 }
 
-.audio-stage audio {
-  width: min(560px, calc(100% - 2rem));
+.info-tip > span {
+  position: absolute;
+  z-index: 10;
+  bottom: calc(100% + 0.5rem);
+  left: 50%;
+  width: min(16rem, 70vw);
+  padding: 0.6rem;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: 0.72rem;
+  font-weight: 400;
+  line-height: 1.4;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 0.25rem);
+  transition: opacity 100ms ease, transform 100ms ease;
+}
+
+.info-tip:hover > span,
+.info-tip:focus-within > span {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.method-note {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.method-note summary {
+  padding: 0.8rem 0;
+  color: var(--ink);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.method-note ol {
+  max-width: 58rem;
+  margin: 0 0 0.75rem;
+  padding-left: 1.25rem;
+}
+
+.method-note p {
+  margin: 0 0 0.9rem;
+}
+
+.instrument-controls output {
+  color: var(--ink);
+  font-family: var(--font-geist-mono), monospace;
+}
+
+.instrument-controls input {
+  width: 100%;
+  accent-color: var(--ink);
+}
+
+.instrument-readout div {
+  min-width: 0;
+  padding: 0.8rem 0.5rem 0.8rem 0;
+}
+
+.instrument-readout dt {
+  color: var(--muted);
+}
+
+.instrument-readout dd {
+  margin: 0.25rem 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 @media (max-width: 640px) {
-  .site-nav {
-    gap: 1rem;
+  .instrument-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .index-page h1 {
-    margin-top: 2rem;
+  .instrument-header {
+    align-items: stretch;
+    flex-direction: column;
   }
 
-  .source-header {
+  .instrument-actions button {
+    flex: 1;
+  }
+
+  .instrument-output {
+    display: none;
+  }
+
+  .instrument-readout {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .audition-mode {
     align-items: flex-start;
+    flex-wrap: wrap;
   }
 
-  .trace-frame,
-  .audio-stage {
-    height: calc(100svh - 174px);
+  .audition-mode > div {
+    width: 100%;
   }
 }

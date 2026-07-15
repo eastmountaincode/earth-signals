@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 async function render(path = "/") {
@@ -7,38 +8,34 @@ async function render(path = "/") {
   const { default: worker } = await import(workerUrl.href);
 
   return worker.fetch(
-    new Request(`http://localhost${path}`, {
-      headers: { accept: "text/html" },
-    }),
-    {
-      ASSETS: {
-        fetch: async () => new Response("Not found", { status: 404 }),
-      },
-    },
-    {
-      waitUntil() {},
-      passThroughOnException() {},
-    },
+    new Request(`http://localhost${path}`, { headers: { accept: "text/html" } }),
+    { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
+    { waitUntil() {}, passThroughOnException() {} },
   );
 }
 
-test("renders the signal index", async () => {
-  const response = await render();
-  assert.equal(response.status, 200);
-  assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
-
-  const html = await response.text();
-  assert.match(html, /<title>Earth Signals<\/title>/i);
-  assert.match(html, /Live geophysical signals/);
-  assert.match(html, /EarthScope/);
-  assert.match(html, /ORFEUS/);
-  assert.match(html, /Hydrophone/);
-  assert.doesNotMatch(html, /codex-preview|Your site is taking shape/);
-});
-
-test("renders source routes", async () => {
-  for (const path of ["/earthscope", "/orfeus", "/ground-motion", "/hydrophone", "/infrasound", "/das"]) {
+for (const path of ["/", "/earthscope/steps"]) {
+  test(`renders Seismic Bass at ${path}`, async () => {
     const response = await render(path);
-    assert.equal(response.status, 200, path);
-  }
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, /<title>Seismic Bass — Earth Signals<\/title>/i);
+    assert.match(html, /single bass voice/);
+    assert.match(html, /CO\.BIRD\.00\.HHZ/);
+    assert.match(html, />hold note</);
+    assert.match(html, />hold source</);
+    assert.doesNotMatch(html, /About BPM/);
+  });
+}
+
+test("builds the voice from the seismic buffer", async () => {
+  const [engine, instrument] = await Promise.all([
+    readFile(new URL("../app/earthscope/audioEngine.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/earthscope/SeismicInstrument.tsx", import.meta.url), "utf8"),
+  ]);
+  assert.equal((engine.match(/const rendered = makeBuffer/g) ?? []).length, 2);
+  assert.equal((engine.match(/source\.buffer = rendered\.buffer/g) ?? []).length, 2);
+  assert.doesNotMatch(engine, /createOscillator|decodeAudioData|new Audio\s*\(/);
+  assert.match(instrument, /const signal = useEarthScope\(\)/);
+  assert.match(instrument, /samples: heldRef\.current\?\.samples \?\? samplesRef\.current/);
 });

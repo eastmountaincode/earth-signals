@@ -1,0 +1,5 @@
+{
+  "name": "earth-signals",
+  "local_port": 3000,
+  "entrypoint": "npm run build && npm start"
+}

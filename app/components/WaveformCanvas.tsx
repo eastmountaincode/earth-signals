@@ -3,10 +3,11 @@
 import { useEffect, useRef } from "react";
 
 interface WaveformCanvasProps {
+  label?: string;
   samples: number[];
 }
 
-export function WaveformCanvas({ samples }: WaveformCanvasProps) {
+export function WaveformCanvas({ label = "Live waveform", samples }: WaveformCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -79,5 +80,5 @@ export function WaveformCanvas({ samples }: WaveformCanvasProps) {
     return () => observer.disconnect();
   }, [samples]);
 
-  return <canvas ref={canvasRef} aria-label="Live waveform" data-testid="waveform" />;
+  return <canvas ref={canvasRef} aria-label={label} data-testid="waveform" role="img" />;
 }
